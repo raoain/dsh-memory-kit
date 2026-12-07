@@ -8,7 +8,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
 const ps1 = readdirSync(ROOT).filter((f) => f.endsWith('.ps1') || f.endsWith('.vbs'))
 const mjs = readdirSync(join(ROOT, 'core')).filter((f) => f.endsWith('.mjs')).map((f) => join('core', f))

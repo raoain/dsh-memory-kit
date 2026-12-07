@@ -12,8 +12,8 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs
 import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
-import { ROOT } from './core/root.mjs'
-import { search, loadDocs } from './core/memsearch.mjs'
+import { ROOT } from './core/foundation/root.mjs'
+import { search, loadDocs } from './core/memory/memsearch.mjs'
 
 // DB 是外部的（meow 数据目录），不属于本项目根，所以它走环境变量 + 显式默认值
 const DB = process.env.MEOW_DB || 'C:/Users/Administrator/Documents/deepseek-harness/default-workspace/.dsh-meow/memory.db'

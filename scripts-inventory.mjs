@@ -8,7 +8,7 @@
 
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
 import { join, basename } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
 const SKIP = new Set(['node_modules', '.git', 'trash', 'archive'])
 
@@ -63,7 +63,7 @@ for (const f of uniq) {
 
 // 「层」不是看文件名决定的，是看两件事：有没有登记进 registry、会不会吐 SIG。
 // 器官 = 登记 + 吐 SIG；工具 = 人用的一次性脚本。两层不能混着谈统一。
-const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'registry.json'), 'utf8'))
+const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'interface', 'registry.json'), 'utf8'))
 const organPaths = new Set(
   Object.values(reg.cells || {})
     .filter((c) => c.path)
@@ -126,7 +126,7 @@ lines.push('> 作用列取自文件头注释；调用者列是“谁的正文里
 lines.push('')
 lines.push('## 一、按层（器官 / 工具）')
 lines.push('')
-lines.push('> **器官**＝登记在 `core/registry.json` 且吐 `SIG`，走总线；**工具**＝人叫它才跑，不吐 SIG。')
+lines.push('> **器官**＝登记在 `core/interface/registry.json` 且吐 `SIG`，走总线；**工具**＝人叫它才跑，不吐 SIG。')
 lines.push('> 两层不能混着谈「统一」：器官的契约是 SIG，工具的契约写在 `core/spec.json` 的 `tools.contract`（call / exit / report / root）。')
 lines.push('')
 for (const layer of ['器官', '工具']) {

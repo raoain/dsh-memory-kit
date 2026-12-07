@@ -4,13 +4,13 @@
 
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
-const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'registry.json'), 'utf8'))
+const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'interface', 'registry.json'), 'utf8'))
 const empty = Object.entries(reg.cells).filter(([, c]) => !c.path).map(([k, c]) => `${k}:${c.id}`)
 
 const reflex = readFileSync(join(ROOT, 'core', 'reflex.mjs'), 'utf8')
-const rules = JSON.parse(readFileSync(join(ROOT, 'core', 'rules.json'), 'utf8'))
+const rules = JSON.parse(readFileSync(join(ROOT, 'core', 'interface', 'rules.json'), 'utf8'))
 const ruleStates = (rules.rules || []).map((r) => r.when?.state ?? r.state ?? null).filter((v) => v !== null)
 
 const out = {

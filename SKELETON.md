@@ -15,6 +15,8 @@
 
 推论：换模型、换记忆库、换工具，不影响「是不是他」；断链才影响。
 
+当前仓库是逻辑核心在计算机上的软件化骨架（能跳体），不是把模型当成主体。环是大脑整体；`core/brain/cortex/` 里的小模型只是环内可替换的皮层步骤。默认 `qwen3.5:4b` 只给有界意见，判决、执行、回执和记忆仍由环接住。
+
 ---
 
 ## 一点五、先把两句话记住（这里最容易被读歪）
@@ -239,13 +241,14 @@ claim.ps1    -Text "结论" -To 9-用户                 → 一句话落盘并�
 
 | 角色 | 是什么 | 能不能换 | 在本仓库里的位置 |
 |---|---|---|---|
-| **逻辑核心** | 判据（我是谁 / 怎么判 / 目前成立的结论）+ 中枢 | **不许换**。换掉就不是它了 | `notebook/0-核心` 等判据页、`core/reflex.mjs`（中枢） |
-| **协议** | 器官与核心之间唯一的约定：`core/spec.json`（码表 + 期望值）+ 一行 `SIG`（信号） | 不许换，但**可以升版本** | `core/spec.json`、`core/adapter.mjs` |
-| **中枢** | 读总线、按规则派活 | 可换实现，不可缺席 | `core/reflex.mjs`（每拍新起进程）+ `core/arbiter.mjs`（唯一下传口） |
-| **脑干** | 测 / 判 / 初判下发，三个器官分权合起来一个功能 | 可换实现，不可缺席 | `core/drift.mjs`(15) / `core/consolidate.mjs`(18) / `core/brain.mjs`(20) |
-| **大脑** | 环（理解→思考→总结运用→回填）+ 经验索引 + 数核 | 同上 | `core/mind.mjs`(21) / `core/hippocampus.mjs`(13) / `track/mind/nucleus.json` |
-| **身体** | 供能 / 感知 / 效应 / 进阶记忆 | 全可换，纯并联 | `core/registry.json` 的 `body` 段（10 与 12 仍是空位，11 与 13 已接） |
-| **工具** | 检查器、对账、留痕、备份 | 可换，但**全生命周期都要用** | `verify.ps1` / `pin.ps1` / `log.ps1` / `backup.ps1` 等根脚本 |
+| **逻辑核心** | 判据（我是谁 / 怎么判 / 目前成立的结论）+ 中枢 | **不许换**。换掉就不是它了 | `notebook/0-核心`、`core/interface/registry.json`、`core/center/reflex.mjs` |
+| **协议** | 器官与核心之间唯一的约定：`core/spec.json` + 一行 `SIG` | 不许换，但**可以升版本** | `core/spec.json`、`core/foundation/adapter.mjs` |
+| **中枢** | 读总线、按规则派活 | 可换实现，不可缺席 | `core/center/reflex.mjs` + `core/center/arbiter.mjs` |
+| **脑干** | 测 / 判 / 初判下发，三个器官分权合起来一个功能 | 可换实现，不可缺席 | `core/center/drift.mjs`(15) / `core/center/consolidate.mjs`(18) / `core/center/brain.mjs`(20) |
+| **大脑** | 环（理解→思考→总结运用→回填）+ 经验索引 + 数核 | 同上 | `core/brain/mind.mjs`(21) / `core/brain/hippocampus.mjs`(13) / `track/mind/nucleus.json` |
+| **皮层** | 模型读取有界环状态，形成意见和候选；不直接执行 | 可换权重，不换环 | `core/brain/cortex/cortex.mjs` + `core/brain/cortex/weights/ollama.mjs` |
+| **身体** | 供能 / 感知 / 效应 / 进阶记忆 | 全可换，纯并联 | `core/interface/registry.json` 的 `body` 段 |
+| **工具** | 检查器、对账、留痕、备份 | 可换，但**全生命周期都要用** | `system/check/`、`system/life/`、`core/check/` |
 
 ### 三条判据
 

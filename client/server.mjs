@@ -1,7 +1,7 @@
 // client/server.mjs -- minimal local client for the individual (v0, no model API).
 // Serves: GET /            -> client/index.html
 //         GET /state       -> read-only snapshot assembled from track/ and core/
-//         POST /say {text} -> spawn core/sense.mjs --text ... --from user (the ear), then reply
+//         POST /say {text} -> spawn core/body/sense/sense.mjs --text ... --from user (the ear), then reply
 // Nothing here judges; it only reads files and forwards text to the organ.
 import { createServer } from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
@@ -35,7 +35,7 @@ function heartbeatAge() {
 }
 
 function state() {
-  const reg = readJson('core/registry.json', { cells: {} })
+  const reg = readJson('core/interface/registry.json', { cells: {} })
   const cells = reg.cells || {}
   const withPath = Object.values(cells).filter((c) => c && c.path).length
   const last = tail('track/bus.jsonl', 1)[0]
@@ -53,7 +53,7 @@ function state() {
 }
 
 function say(text) {
-  const p = spawnSync(process.execPath, [R('core/sense.mjs'), '--text', text, '--from', 'user'], { encoding: 'utf8' })
+  const p = spawnSync(process.execPath, [R('core/body/sense/sense.mjs'), '--text', text, '--from', 'user'], { encoding: 'utf8' })
   return { code: p.status, out: (p.stdout || '').trim(), err: (p.stderr || '').trim() }
 }
 

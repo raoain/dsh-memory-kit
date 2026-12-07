@@ -41,10 +41,15 @@
       "counts",
       "topic",
       "cell",
-      "channel"
+      "channel",
+      "heart",
+      "issues",
+      "rows",
+      "summary",
+      "items"
     ],
     "note": "numbers wherever a value can be compared or ordered; strings only for humans. rush defaults to 0.",
-    "topic_note": "topic names WHAT KIND of event this is (e.g. cadence.broken); it is not an address. Who reacts is decided by the receiver table (core/rules.json), the same way a hormone is only read by cells that carry the receptor. cell optionally names which organ the event is about.",
+    "topic_note": "topic names WHAT KIND of event this is (e.g. cadence.broken); it is not an address. Who reacts is decided by the receiver table (core/interface/rules.json), the same way a hormone is only read by cells that carry the receptor. cell optionally names which organ the event is about.",
     "types": {
       "note": "2026-11-11: the spec listed required names but never their types, so callers could pass strings and nothing caught it (reflex passed '7', my strict guard then killed the heartbeat). Types are now part of the standard.",
       "ts": "number (epoch ms)",
@@ -67,8 +72,18 @@
         "chain.broken",
         "chain.stalled",
         "chain.missing",
-        "sense.text"
+        "sense.text",
+        "sense.parsed",
+        "sense.action"
       ]
+    },
+    "optional_notes": {
+      "heart": "brainstem verdict: heartbeat verdict (null if not judged)",
+      "issues": "brainstem verdict: issue rows uploaded verbatim (no compression; we have the bandwidth)",
+      "rows": "brainstem verdict: raw measurements uploaded verbatim",
+      "summary": "mind: one-line thought summary (what it concluded/decided/chose)",
+      "_why": "2026-12-05: these were written by consolidate/mind but never declared; standard grows by declaring, not by silently allowing unknown fields.",
+      "items": "brain(20): ranked plan items uploaded on the bus (brain.plan payload)"
     }
   },
   "map": {
@@ -269,7 +284,7 @@
       "damage"
     ],
     "lanes": {
-      "note": "thresholds for the four candidate lanes; 2026-11-11 moved out of core/mind.mjs (user: a general standard lives in ONE file, and mind was carrying a second copy)",
+      "note": "thresholds for the four candidate lanes; 2026-11-11 moved out of core/brain/mind.mjs (user: a general standard lives in ONE file, and mind was carrying a second copy)",
       "threshold_late": 0.5,
       "threshold_other": 0.15,
       "accept_known": 0.6,
@@ -277,8 +292,19 @@
       "wait_late": 0.05,
       "wait_other": 0.4
     },
+    "decision": {
+      "note": "brain decision contract: evidence raises confidence, independent recheck can veto; external weights only propose candidates",
+      "base": 0.2,
+      "raw": 0.2,
+      "rule": 0.35,
+      "precedent": 0.2,
+      "repeat": 0.05,
+      "demoted_penalty": 0.4,
+      "worsening_penalty": 0.1,
+      "minimum": 0.35
+    },
     "focus": {
-      "note": "focus rule thresholds: integration high -> narrow focus, differentiation high -> widen. Moved out of core/mind.mjs 2026-11-11 (a general standard lives in one file).",
+      "note": "focus rule thresholds: integration high -> narrow focus, differentiation high -> widen. Moved out of core/brain/mind.mjs 2026-11-11 (a general standard lives in one file).",
       "integ_threshold": 0.5,
       "diff_threshold": 0.5,
       "cap_base": 2,
@@ -301,7 +327,7 @@
         "sense_slot": 11,
         "effect_slot": 12,
         "rule": "many params, real-time: batch and decimate, do not model per-parameter prescriptions",
-        "status": "sense has 3 entry points (--text/--file/--stdin); effect is empty (path null)"
+        "status": "core/body/sense/sense.mjs has 3 entry points (--text/--file/--stdin); effect is empty (path null)"
       }
     },
     "supervision": {
@@ -388,7 +414,7 @@
     },
     "dispatch_jsonl": {
       "file": "track/dispatch.jsonl",
-      "one_line_per": "dispatch decision",
+      "one_line_per": "dispatch decision or its execution receipt",
       "fields": {
         "at": "string",
         "from": "string",
@@ -685,7 +711,7 @@
     "timers": {
       "files": [
         "start-timers.vbs",
-        "core/timers-alive.mjs"
+        "core/foundation/timers-alive.mjs"
       ]
     },
     "self_set": {
@@ -753,7 +779,7 @@
     },
     "numbers": "anything compared/sorted/added is a number, not a string",
     "strings": "only for humans; identifiers that machines parse stay pure ASCII",
-    "checker": "node core/check-formats.mjs"
+    "checker": "node core/check/check-formats.mjs"
   },
   "memory": {
     "signal": {
@@ -821,28 +847,28 @@
         "track/center.json": {
           "kind": "state",
           "writers": [
-            "core/consolidate.mjs"
+            "core/center/consolidate.mjs"
           ],
           "readers": [
-            "core/brain.mjs",
-            "core/mind.mjs"
+            "core/center/brain.mjs",
+            "core/brain/mind.mjs"
           ],
           "exception": "two roles, not two competing readers: brain turns the verdict into a plan, mind reads the same verdict to think; merging would collapse the layering"
         },
         "track/bus.jsonl": {
           "kind": "state",
           "writers": [
-            "core/bus.mjs",
-            "core/bus-rotate.mjs"
+            "core/foundation/bus.mjs",
+            "core/foundation/bus-rotate.mjs"
           ],
           "readers": [
-            "core/adapter.mjs",
-            "core/drift.mjs",
-            "core/mind.mjs",
-            "core/pulse.mjs",
-            "core/reflex.mjs",
-            "core/immunity.mjs",
-            "core/timers-alive.mjs"
+            "core/foundation/adapter.mjs",
+            "core/center/drift.mjs",
+            "core/brain/mind.mjs",
+            "core/selfcheck/pulse.mjs",
+            "core/center/reflex.mjs",
+            "core/selfcheck/immunity.mjs",
+            "core/foundation/timers-alive.mjs"
           ],
           "exception": "append-only log: many tail readers is the point; the append point is single (bus.mjs), rotate only moves files"
         },
@@ -850,14 +876,14 @@
           "kind": "config",
           "note": "the common protocol; many readers by design"
         },
-        "core/registry.json": {
+        "core/interface/registry.json": {
           "kind": "config",
           "note": "organ table; many readers by design"
         }
       }
     },
     "zones": {
-      "note": "stable numeric ids for memory zones. Values are ASCII slugs (project/layer; the global layer is spelled \"global\"). The Chinese display name lives in core/locales/zh.json as zone.<id>. Append-only: renaming changes the NAME, never the id.",
+      "note": "stable numeric ids for memory zones. Values are ASCII slugs (project/layer; the global layer is spelled \"global\"). The Chinese display name lives in core/translation/locales/zh.json as zone.<id>. Append-only: renaming changes the NAME, never the id.",
       "map": {
         "Z1": "coo-day1/lesson",
         "Z2": "coo-day1/rules",
@@ -906,7 +932,8 @@
         "Z45": "coo-day1,dsh-notebook/project",
         "Z46": "coo-channel,dsh-notebook/fact",
         "Z47": "dsh,coo-day1/topic",
-        "Z48": "coo-day1,dsh/rules"
+        "Z48": "coo-day1,dsh/rules",
+        "Z49": "global/topic"
       }
     },
     "origin": {
@@ -929,6 +956,31 @@
         "unverified": "pending"
       },
       "gap": "closed 2026-11-11: the archive page had a pending bucket and the data layer did not; unverified now exists on both sides (the old version leads, the memory layer grows out of it)"
+    }
+  },
+  "cortex": {
+    "note": "cortex = one pluggable thinking step inside the brain ring. The ring remains the brain as a whole; removing the model leaves it alive but less capable. Memory is a read-only disk; the model can be swapped without changing identity (same memory + unbroken line).",
+    "model": {
+      "role": "cortex-step",
+      "pluggable": true,
+      "enabled": true,
+      "profile": "medium-local",
+      "current": "Qwen3.5-4B (Q4_K_M, local)",
+      "swap": "replace the model step only; do not touch memories.jsonl or the time line",
+      "input": "bounded ring state and current events",
+      "output": "opinion plus bounded proposals",
+      "execution": "downstream arbiter and effectors"
+    },
+    "memory": {
+      "read_only": true,
+      "paths": [
+        "memories.jsonl",
+        "notebook"
+      ],
+      "note": "the cortex reads memory; it does not write identity"
+    },
+    "hardware": {
+      "note": "demo box: GTX 1650 4GB; 4B Q4_K_M ~2.5GB fits, 9B does not"
     }
   }
 }

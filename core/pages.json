@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "numeric page ids, append-only; filenames live in core/locales/zh.json as page.<id>",
+  "note": "numeric page ids, append-only; filenames live in core/translation/locales/zh.json as page.<id>",
   "ids": [
     101,
     102,

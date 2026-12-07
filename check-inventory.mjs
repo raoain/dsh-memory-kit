@@ -6,7 +6,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join, basename } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
 const text = readFileSync(join(ROOT, 'track', '脚本清单.md'), 'utf8')
 const rows = text.split('\n').filter((l) => l.startsWith('| `'))

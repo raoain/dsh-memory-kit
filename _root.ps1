@@ -35,12 +35,26 @@ $Notebook = Join-Path $Root 'notebook'
 $Track = Join-Path $Root 'track'
 $Core = Join-Path $Root 'core'
 
-# 2026-11-22: path table (core/paths.json) — scripts must not hardcode track file paths.
+# 2026-11-22: path table (core/interface/paths.json) — scripts must not hardcode track file paths.
 # usage: $p = Get-CooPath 'pending'
 function Get-CooPath([string]$key) {
-    $pf = Join-Path (Join-Path $Root 'core') 'paths.json'
+    $pf = Join-Path (Join-Path $Root 'core\interface') 'paths.json'
     if (-not $script:CooPaths) { $script:CooPaths = (Get-Content $pf -Raw -Encoding UTF8 | ConvertFrom-Json) }
     $rel = $script:CooPaths.$key
     if (-not $rel) { throw ("paths.json has no key: " + $key) }
     return (Join-Path $Root ($rel -replace '/', '\'))
+}
+
+# 2026-12-05: 脚本入口也走索引。调用方只写逻辑名（Get-CooTool verify），
+# 文件搬到哪里只改 core/interface/paths.json 的 tools 表——这就是"路径归骨架管"。
+function Get-CooTool([string]$name) {
+    if (-not $script:CooPaths) {
+        $pf = Join-Path (Join-Path $Root 'core\interface') 'paths.json'
+        $script:CooPaths = (Get-Content $pf -Raw -Encoding UTF8 | ConvertFrom-Json)
+    }
+    $rel = $script:CooPaths.tools.$name
+    if ($rel) { return (Join-Path $Root ($rel -replace '/', '\')) }
+    $hit = Get-ChildItem -Path (Join-Path $Root 'system') -Recurse -Filter ($name + '.ps1') -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { return $hit.FullName }
+    throw ("no such tool: " + $name)
 }

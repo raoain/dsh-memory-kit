@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
 const text = readFileSync(join(ROOT, 'track', '脚本清单.md'), 'utf8')
 const start = text.indexOf('工具契约违规汇总')

@@ -39,10 +39,10 @@ mkdir notebook, track
 
 ## 第 2 步：跑起来（60 秒）
 
-从本仓库拷 `scripts\wake.ps1` 与 `scripts\verify.ps1` 到项目根，然后：
+从本仓库使用 `system\life\wake\wake.ps1` 与 `system\check\verify\verify.ps1`，然后：
 
 ```powershell
-powershell -NoProfile -File .\wake.ps1     # 读核心层 + 留时间戳
+powershell -NoProfile -ExecutionPolicy Bypass -File .\system\life\wake\wake.ps1     # 读核心层 + 留时间戳
 ```
 
 **验收标准**：`track\` 下出现留痕文件，里面有时间和字节数。**没有留痕 = 没读**。

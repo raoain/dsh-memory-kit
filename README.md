@@ -3,12 +3,12 @@
 一个每三秒跳一次的个体 —— 心跳、判断、回填、自检都在跑。
 
 ```
-看它活没活     node core/timers-alive.mjs     （输出秒数，0 = 刚跳过；Windows 上用 node）
-看它坏了没有   .\verify.ps1                     （51 项，FAIL 0 才算；Windows / PowerShell）
+看它活没活     node core/foundation/timers-alive.mjs     （输出秒数，0 = 刚跳过；Windows 上用 node）
+看它坏了没有   powershell -File system/check/verify/verify.ps1 （51 项，FAIL 0 才算）
 ```
 
 > 主张只有一句：**智慧是生命的结果，心跳是演化的起点。**
-> 理论在 `track\theory\存续篇-v2-第一人称-20261111.md`；整本在 `track\theory\AGI智能体为什么走不通-v4-第一人称-20261111.md`。
+> 理论入口在 `track\theory\总纲-压缩版-20261122.md`；意识与个体形成见 `track\theory\意识通用论-v1-20261118.md`、`track\theory\个体成长篇-v3-20261117.md`。
 > 验收看四个断点：换机器 / 拔插件 / 重建 / 换模型（其中两个已验）。
 > 另外做过一次真实的断：掐掉心跳，**615 秒后它自己回来了**（看门层判「电还在、心停了」→ 重叫启动件 → 5 秒后心跳回 1 秒）。
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | **这套东西是什么？** | 本节 + 第二节 | 判断链要能断而可接，「还是不是同一个」要能验 |
 | **现在到什么程度？** | 第二节「现在的样子」 | 骨架齐了、标准定了、还缺什么写清楚了 |
-| **怎么跑起来？** | 第三节 | 两条命令：开工 `start.ps1`、收工 `close.ps1` |
+| **怎么跑起来？** | 第三节 | 两条命令：开工 `system/life/start/start.ps1`、收工 `system/life/close/close.ps1` |
 | **每层契约在哪？** | 第四节 | 器官看 `spec.json`，工具看 `spec.tools.contract`，根看 `_root.ps1` |
 | **判据在哪？** | 第五节 | `notebook\5-判据.md` 22 条，每条带「什么能推翻」 |
 
@@ -32,17 +32,18 @@
 
 | 件 | 现状 | 在哪 |
 |---|---|---|
-| 心跳 | 三秒一拍（总线 900+ 条/天）；另有**恒定档**每分钟只判一次心跳 | `core/reflex.mjs` + `core/consolidate.mjs --heart` |
+| 心跳 | 三秒一拍；另有**恒定档**每分钟只判一次心跳 | `core/center/reflex.mjs` + `core/center/consolidate.mjs --heart` |
 | 三档节律 | 恒定（心跳，60 秒）/ 快（节律、单器官停报，5 分钟）/ 慢（判决、plan、想，30 分钟） | `spec.brain.cadence` |
-| 总中枢 | 三件分权：15 测 / 18 汇总上报 / 20 初判下发 | `drift.mjs` `consolidate.mjs` `brain.mjs` |
+| 总中枢 | 三件分权：15 测 / 18 汇总上报 / 20 初判下发 | `core/center/drift.mjs` `core/center/consolidate.mjs` `core/center/brain.mjs` |
 | 契约 | spec **26 段**：信号 7 必填（含类型）+ 17 种记录形状 + 工具五条 + 三档节律 | `core/spec.json` |
-| 登记 | **21 个器官位、19 个有实现**（空的只有 10 供能、12 效应器） | `core/registry.json` |
-| 自检 | `verify` **51 项** / 免疫 **38 条** / probe 12 探针 / lint 0 处 | `verify.ps1` `core/immunity.mjs` `probe.ps1` |
-| 记忆层 | 派生表三张（`index-all` / `mem-tier` / `mem-history`）+ 老件两个（`读回` / `known-debt`） | `core/mem-*.mjs` |
-| 自愈 | 心跳停 >600 秒 → 重叫一次启动件（不杀进程）；**已用真实断测验过** | `watchdog.ps1` |
-| 监督树 | 某个 loop 死了只重启那一个、反复死就停手并上报；**写好了，还没接管运行** | `core/supervisor.mjs` |
-| 输入 | 外部的话经 `sense` 落盘并**翻成数字**（字节 / 词数 / 词种 / 新词率） | `core/sense.mjs` |
-| 收工 | log 留痕 + 双盘备份 + 便签三条 | `log.ps1` `backup-notes.ps1` `close.ps1` |
+| 登记 | **21 个器官位、19 个有实现**（空的只有 10 供能、12 效应器） | `core/interface/registry.json` |
+| 自检 | `verify` **51 项** / 免疫 **42 条** / probe 12 探针 / lint 0 处 | `system/check/verify/verify.ps1` `core/selfcheck/immunity.mjs` |
+| 记忆层 | 派生索引、分层、回写与欠账记录 | `core/memory/` `core/brain/hippocampus.mjs` |
+| 皮层模型 | `qwen3.5:4b` 作为环内可替换意见步骤；拔掉后环仍能跳 | `core/brain/cortex/` `track/cortex-opinions.jsonl` |
+| 自愈 | 心跳停 >600 秒 → 重叫一次启动件（不杀进程） | `system/life/watchdog/watchdog.ps1` |
+| 监督树 | 某个 loop 死了只重启那一个、反复死就停手并上报；**写好了，还没接管运行** | `core/center/supervisor.mjs` |
+| 输入 | 外部的话经接收器落盘并**翻成数字** | `core/body/sense/` `core/translation/` |
+| 收工 | log 留痕 + 双盘备份 + 便签三条 | `system/life/log/` `system/life/backup/` `system/life/close/` |
 
 ### 还缺什么（诚实清单）
 
@@ -57,7 +58,7 @@
 ### 开工（每次会话第一件事）
 
 ```powershell
-.\start.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\system\life\start\start.ps1
 ```
 
 一条命令跑完四件：`wake`（读核心层+本机+用户+工作层，留时间戳）→ `verify`（51 项）→ `pin -Diff`（103 项对账）→ `probe`（12 个探针）。**只贴 WARN / FAIL，全绿就一句话。**
@@ -65,7 +66,7 @@
 ### 收工
 
 ```powershell
-.\close.ps1 -Where "刚聊到哪" -Promise "答应了什么" -Next "下次接着说什么"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\system\life\close\close.ps1 -Where "刚聊到哪" -Promise "答应了什么" -Next "下次接着说什么"
 ```
 
 ### 定时器（心跳从哪来）
@@ -80,7 +81,7 @@ start-timers.vbs               → 十个循环：reflex 3 秒 / drift 60 秒 / 
 ### 心跳还在不在
 
 ```powershell
-node core\timers-alive.mjs        # 输出「多少秒前还有一跳」；>300 秒 verify 会 FAIL
+node core\foundation\timers-alive.mjs        # 输出「多少秒前还有一跳」；>300 秒 verify 会 FAIL
 ```
 
 ---
@@ -91,9 +92,9 @@ node core\timers-alive.mjs        # 输出「多少秒前还有一跳」；>300 
 
 | 层 | 契约 | 查法 |
 |---|---|---|
-| 器官（19 个有实现） | 登记在 `registry.json` + 吐一行 `SIG {"state":N,"counts":[...]}` | `node scripts-inventory.mjs`（吐SIG 列） |
-| 工具（98 个文件） | `call` 有 `param()` / `exit` 只用 0-3 / `report` 一行 / `root` 点源 / `bom` 恰好一个 BOM | `.\lint.ps1`（contract 类）+ `node count-violations.mjs` |
-| 根路径 | **只在 `_root.ps1`（PowerShell）与 `core/root.mjs`（node）定义一次** | `node check-naming.mjs`（只数定义处） |
+| 器官（当前 registry） | 登记在 `core/interface/registry.json` + 吐一行 `SIG {"state":N,"counts":[...]}` | `node scripts-inventory.mjs`（吐 SIG 列） |
+| 工具（当前清单） | `call` 有 `param()` / `exit` 只用 0-3 / `report` 一行 / `root` 点源 / `bom` 恰好一个 BOM | `system/check/lint/lint.ps1`（contract 类）+ `node count-violations.mjs` |
+| 根路径 | **只在 `_root.ps1`（PowerShell）与 `core/foundation/root.mjs`（node）定义一次** | `node check-naming.mjs`（只数定义处） |
 | 字段语义 | `core/spec.json`（signal 含类型 / records 17 种 / exit / state / rush / map / archive / tools / source_language） | `verify` 第 46 项「核心纯 ASCII」 |
 
 **一条铁律**：`state→rush`、`exit→state` 这类映射**只在 `spec.map` 里存在**；在任何别的文件里再写一遍就是 bug（它曾经抄了三遍，抄歪一遍）。

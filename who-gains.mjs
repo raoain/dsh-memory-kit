@@ -7,9 +7,9 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ROOT } from './core/root.mjs'
+import { ROOT } from './core/foundation/root.mjs'
 
-const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'registry.json'), 'utf8'))
+const reg = JSON.parse(readFileSync(join(ROOT, 'core', 'interface', 'registry.json'), 'utf8'))
 const cells = Object.entries(reg.cells || {})
 const organs = cells.filter(([, c]) => c.path)
 

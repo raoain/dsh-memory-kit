@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>对环说话（文字入口）</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 46rem; }
+  textarea { width: 100%; height: 6rem; font-size: 1rem; }
+  button { margin-top: .6rem; padding: .4rem 1rem; font-size: 1rem; }
+  pre { background: #f4f4f4; padding: .8rem; white-space: pre-wrap; word-break: break-all; }
+</style>
+<h1>对环说话（文字入口）</h1>
+<p>输入一句话 → POST 到 127.0.0.1 本机端口 → 交给 <code>sense.mjs</code> → 翻译库编码成信号 → 环里判断。</p>
+<textarea id="t" placeholder="例：器官7 警告"></textarea>
+<button id="go">发送</button>
+<pre id="out">等待输入…</pre>
+<script>
+document.getElementById('go').onclick = async () => {
+  const text = document.getElementById('t').value
+  const out = document.getElementById('out')
+  out.textContent = '发送中…'
+  try {
+    const r = await fetch('/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })
+    const j = await r.json()
+    const head = (j.judgment || '（大脑没有给出判断）') + '\n\n' + (j.say || '（没有翻出人话）')
+    out.textContent = head + '\n\n--- 原始 ---\n' + JSON.stringify(j, null, 2)
+  } catch (e) {
+    out.textContent = '连接失败：' + e
+  }
+}
+</script>
+</html>
